@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cirugías Programadas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Karla:wght@300;400;600;700&display=swap');
+        
+        :root {
+            --primary: #2C5F4D;
+            --primary-light: #3D7861;
+            --primary-dark: #1E4438;
+            --accent: #E8A87C;
+            --accent-light: #F2C09B;
+            --bg: #FDFBF7;
+            --surface: #FFFFFF;
+            --text: #1A1A1A;
+            --text-secondary: #6B7280;
+            --border: #E5E7EB;
+            --shadow: rgba(0, 0, 0, 0.08);
+            --success: #059669;
+            --warning: #D97706;
+            --danger: #DC2626;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Karla', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'DM Serif Display', serif;
+            font-weight: 400;
+            letter-spacing: -0.02em;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Karla', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: var(--primary-dark);
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(232, 168, 124, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #B91C1C;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 2rem;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Karla', sans-serif;
+            background: var(--surface);
+            transition: all 0.2s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 95, 77, 0.1);
+        }
+        
+        /* Patient Cards */
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .patient-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .patient-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px var(--shadow);
+            border-color: var(--primary-light);
+        }
+        
+        .patient-card.completed {
+            opacity: 0.7;
+            border-color: var(--success);
+        }
+        
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        
+        .patient-name {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.25rem;
+        }
+        
+        .patient-card.completed .patient-name {
+            text-decoration: line-through;
+        }
+        
+        .checkbox {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--primary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox.checked {
+            background: var(--success);
+            border-color: var(--success);
+        }
+        
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .patient-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .info-label {
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        
+        .info-value {
+            color: var(--text);
+        }
+        
+        .date-badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.75rem;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .modal {
+            background: var(--surface);
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 16px 16px 0 0;
+        }
+        
+        .modal-header h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .modal-body {
+            padding: 2rem;
+        }
+        
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 2px solid var(--border);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Karla', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: var(--surface);
+        }
+        
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 95, 77, 0.1);
+        }
+        
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        /* Detail View */
+        .detail-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .detail-item {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .detail-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+        
+        .detail-value {
+            font-size: 1.1rem;
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.75rem;
+            }
+            
+            .patients-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal {
+                margin: 0;
+                border-radius: 0;
+                max-height: 100vh;
+            }
+        }
+        
+        /* Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .toggle {
+            position: relative;
+            width: 56px;
+            height: 28px;
+            background: var(--border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle.active {
+            background: var(--success);
+        }
+        
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .toggle.active .toggle-slider {
+            transform: translateX(28px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏥 Cirugías Programadas</h1>
+            <p>Gestión de pacientes pre-quirúrgicos</p>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openNewPatientModal()">
+                    ➕ Nuevo Paciente
+                </button>
+                <button class="btn btn-secondary" onclick="exportData()">
+                    📄 Exportar PDF
+                </button>
+            </div>
+        </div>
+        
+        <!-- Search -->
+        <div class="search-container">
+            <input 
+                type="text" 
+                class="search-box" 
+                id="searchInput" 
+                placeholder="🔍 Buscar por nombre, DNI, sanatorio..." 
+                oninput="filterPatients()"
+            >
+        </div>
+        
+        <!-- Patients Grid -->
+        <div class="patients-grid" id="patientsGrid">
+            <!-- Cards will be inserted here -->
+        </div>
+        
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">📋</div>
+            <h3>No hay pacientes registrados</h3>
+            <p>Comienza agregando tu primer paciente</p>
+        </div>
+    </div>
+    
+    <!-- Modal for New/Edit Patient -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nuevo Paciente</h2>
+            </div>
+            <div class="modal-body">
+                <form id="patientForm">
+                    <div class="form-group">
+                        <div class="toggle-container">
+                            <label class="form-label">Estado</label>
+                            <div class="toggle" id="completedToggle" onclick="toggleCompleted()">
+                                <div class="toggle-slider"></div>
+                            </div>
+                            <span id="completedLabel">Pendiente</span>
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">👤 Datos del Paciente</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Nombre y Apellido *</label>
+                            <input type="text" class="form-input" id="nombreApellido" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">DNI</label>
+                            <input type="text" class="form-input" id="dni">
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Nacimiento</label>
+                            <input type="date" class="form-input" id="fechaNacimiento">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Número de Teléfono</label>
+                            <input type="tel" class="form-input" id="numeroTelefono">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">🏥 Cobertura Médica</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Prepaga/Obra Social</label>
+                            <input type="text" class="form-input" id="prepagaObraSocial">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Número de Prepaga</label>
+                            <input type="text" class="form-input" id="numeroPrepaga">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">🩺 Información Médica</h3>
+                    <div class="form-group">
+                        <label class="form-label">Diagnóstico</label>
+                        <input type="text" class="form-input" id="diagnostico">
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Laboratorio</label>
+                            <input type="text" class="form-input" id="laboratorio">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Riesgo Quirúrgico</label>
+                            <input type="text" class="form-input" id="riesgoQuirurgico">
+                        </div>
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">🏥 Cirugía</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Fecha de Cirugía *</label>
+                            <input type="date" class="form-input" id="fechaCirugia" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sanatorio</label>
+                            <input type="text" class="form-input" id="sanatorio">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Orden de Internación</label>
+                        <input type="text" class="form-input" id="ordenInternacion">
+                    </div>
+                    
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">📝 Observaciones</h3>
+                    <div class="form-group">
+                        <label class="form-label">Observaciones</label>
+                        <textarea class="form-textarea" id="observaciones" placeholder="Notas adicionales..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="savePatient()">Guardar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for View Patient -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="viewPatientName"></h2>
+                <div id="viewCompletedBadge" style="margin-top: 0.5rem;"></div>
+            </div>
+            <div class="modal-body">
+                <div class="detail-grid" id="patientDetails">
+                    <!-- Details will be inserted here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="deletePatient()">🗑️ Eliminar</button>
+                <button class="btn btn-secondary" onclick="closeViewModal()">Cerrar</button>
+                <button class="btn btn-primary" onclick="editPatient()">✏️ Editar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // Storage con persistencia en la nube usando window.storage
+        let patients = [];
+        let currentPatientId = null;
+        let editingPatientId = null;
+        let completedState = false;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadPatients();
+            renderPatients();
+        });
+        
+        // Load patients from persistent storage
+        async function loadPatients() {
+            try {
+                const result = await window.storage.list('patient:');
+                if (result && result.keys) {
+                    patients = [];
+                    for (const key of result.keys) {
+                        const data = await window.storage.get(key);
+                        if (data && data.value) {
+                            patients.push(JSON.parse(data.value));
+                        }
+                    }
+                    // Sort by surgery date
+                    patients.sort((a, b) => new Date(a.fechaCirugia) - new Date(b.fechaCirugia));
+                }
+            } catch (error) {
+                console.log('Storage not available, using localStorage');
+                const stored = localStorage.getItem('patients');
+                if (stored) {
+                    patients = JSON.parse(stored);
+                }
+            }
+        }
+        
+        // Save patient to persistent storage
+        async function saveToStorage(patient) {
+            try {
+                await window.storage.set(`patient:${patient.id}`, JSON.stringify(patient));
+            } catch (error) {
+                console.log('Using localStorage fallback');
+                localStorage.setItem('patients', JSON.stringify(patients));
+            }
+        }
+        
+        // Delete patient from storage
+        async function deleteFromStorage(patientId) {
+            try {
+                await window.storage.delete(`patient:${patientId}`);
+            } catch (error) {
+                console.log('Using localStorage fallback');
+                localStorage.setItem('patients', JSON.stringify(patients));
+            }
+        }
+        
+        // Render patients
+        function renderPatients() {
+            const grid = document.getElementById('patientsGrid');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (patients.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            grid.innerHTML = patients.map(patient => `
+                <div class="patient-card ${patient.completado ? 'completed' : ''}" onclick="viewPatient('${patient.id}')">
+                    <div class="patient-header">
+                        <div>
+                            <h3 class="patient-name">${patient.nombreApellido || 'Sin nombre'}</h3>
+                        </div>
+                        <div class="checkbox ${patient.completado ? 'checked' : ''}" 
+                             onclick="event.stopPropagation(); togglePatientCompleted('${patient.id}')">
+                        </div>
+                    </div>
+                    <div class="patient-info">
+                        <div class="info-row">
+                            <span class="info-label">DNI:</span>
+                            <span class="info-value">${patient.dni || '---'}</span>
+                        </div>
+                        ${patient.diagnostico ? `
+                        <div class="info-row">
+                            <span class="info-label">Diagnóstico:</span>
+                            <span class="info-value">${patient.diagnostico}</span>
+                        </div>
+                        ` : ''}
+                        ${patient.sanatorio ? `
+                        <div class="info-row">
+                            <span class="info-label">Sanatorio:</span>
+                            <span class="info-value">${patient.sanatorio}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="date-badge">📅 ${formatDate(patient.fechaCirugia)}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Filter patients
+        function filterPatients() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = patients.filter(p => 
+                (p.nombreApellido || '').toLowerCase().includes(search) ||
+                (p.dni || '').toLowerCase().includes(search) ||
+                (p.sanatorio || '').toLowerCase().includes(search) ||
+                (p.diagnostico || '').toLowerCase().includes(search)
+            );
+            
+            const grid = document.getElementById('patientsGrid');
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-state"><h3>No se encontraron resultados</h3></div>';
+                return;
+            }
+            
+            grid.innerHTML = filtered.map(patient => `
+                <div class="patient-card ${patient.completado ? 'completed' : ''}" onclick="viewPatient('${patient.id}')">
+                    <div class="patient-header">
+                        <div>
+                            <h3 class="patient-name">${patient.nombreApellido || 'Sin nombre'}</h3>
+                        </div>
+                        <div class="checkbox ${patient.completado ? 'checked' : ''}" 
+                             onclick="event.stopPropagation(); togglePatientCompleted('${patient.id}')">
+                        </div>
+                    </div>
+                    <div class="patient-info">
+                        <div class="info-row">
+                            <span class="info-label">DNI:</span>
+                            <span class="info-value">${patient.dni || '---'}</span>
+                        </div>
+                        ${patient.diagnostico ? `
+                        <div class="info-row">
+                            <span class="info-label">Diagnóstico:</span>
+                            <span class="info-value">${patient.diagnostico}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="date-badge">📅 ${formatDate(patient.fechaCirugia)}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Open new patient modal
+        function openNewPatientModal() {
+            editingPatientId = null;
+            completedState = false;
+            document.getElementById('modalTitle').textContent = 'Nuevo Paciente';
+            document.getElementById('patientForm').reset();
+            document.getElementById('completedToggle').classList.remove('active');
+            document.getElementById('completedLabel').textContent = 'Pendiente';
+            document.getElementById('patientModal').classList.add('active');
+        }
+        
+        // Toggle completed state in form
+        function toggleCompleted() {
+            completedState = !completedState;
+            const toggle = document.getElementById('completedToggle');
+            const label = document.getElementById('completedLabel');
+            
+            if (completedState) {
+                toggle.classList.add('active');
+                label.textContent = 'Completado';
+            } else {
+                toggle.classList.remove('active');
+                label.textContent = 'Pendiente';
+            }
+        }
+        
+        // Toggle patient completed from card
+        async function togglePatientCompleted(id) {
+            const patient = patients.find(p => p.id === id);
+            if (patient) {
+                patient.completado = !patient.completado;
+                await saveToStorage(patient);
+                renderPatients();
+            }
+        }
+        
+        // Save patient
+        async function savePatient() {
+            const form = document.getElementById('patientForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const patient = {
+                id: editingPatientId || generateId(),
+                nombreApellido: document.getElementById('nombreApellido').value,
+                dni: document.getElementById('dni').value,
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                numeroTelefono: document.getElementById('numeroTelefono').value,
+                prepagaObraSocial: document.getElementById('prepagaObraSocial').value,
+                numeroPrepaga: document.getElementById('numeroPrepaga').value,
+                diagnostico: document.getElementById('diagnostico').value,
+                laboratorio: document.getElementById('laboratorio').value,
+                riesgoQuirurgico: document.getElementById('riesgoQuirurgico').value,
+                fechaCirugia: document.getElementById('fechaCirugia').value,
+                sanatorio: document.getElementById('sanatorio').value,
+                ordenInternacion: document.getElementById('ordenInternacion').value,
+                observaciones: document.getElementById('observaciones').value,
+                completado: completedState
+            };
+            
+            if (editingPatientId) {
+                const index = patients.findIndex(p => p.id === editingPatientId);
+                patients[index] = patient;
+            } else {
+                patients.push(patient);
+            }
+            
+            await saveToStorage(patient);
+            await loadPatients();
+            renderPatients();
+            closeModal();
+        }
+        
+        // View patient details
+        function viewPatient(id) {
+            currentPatientId = id;
+            const patient = patients.find(p => p.id === id);
+            if (!patient) return;
+            
+            document.getElementById('viewPatientName').textContent = patient.nombreApellido || 'Sin nombre';
+            
+            const badge = patient.completado 
+                ? '<span style="background: var(--success); color: white; padding: 0.5rem 1rem; border-radius: 6px; display: inline-block;">✓ Completado</span>'
+                : '<span style="background: var(--warning); color: white; padding: 0.5rem 1rem; border-radius: 6px; display: inline-block;">⏳ Pendiente</span>';
+            document.getElementById('viewCompletedBadge').innerHTML = badge;
+            
+            const details = document.getElementById('patientDetails');
+            details.innerHTML = `
+                ${createDetailItem('DNI', patient.dni)}
+                ${createDetailItem('Fecha de Nacimiento', formatDate(patient.fechaNacimiento))}
+                ${createDetailItem('Teléfono', patient.numeroTelefono)}
+                ${createDetailItem('Prepaga/Obra Social', patient.prepagaObraSocial)}
+                ${createDetailItem('Número de Prepaga', patient.numeroPrepaga)}
+                ${createDetailItem('Diagnóstico', patient.diagnostico)}
+                ${createDetailItem('Laboratorio', patient.laboratorio)}
+                ${createDetailItem('Riesgo Quirúrgico', patient.riesgoQuirurgico)}
+                ${createDetailItem('Fecha de Cirugía', formatDate(patient.fechaCirugia))}
+                ${createDetailItem('Sanatorio', patient.sanatorio)}
+                ${createDetailItem('Orden de Internación', patient.ordenInternacion)}
+                ${patient.observaciones ? `
+                    <div class="detail-item" style="grid-column: 1 / -1;">
+                        <div class="detail-label">Observaciones</div>
+                        <div class="detail-value">${patient.observaciones}</div>
+                    </div>
+                ` : ''}
+            `;
+            
+            document.getElementById('viewModal').classList.add('active');
+        }
+        
+        function createDetailItem(label, value) {
+            if (!value) return '';
+            return `
+                <div class="detail-item">
+                    <div class="detail-label">${label}</div>
+                    <div class="detail-value">${value}</div>
+                </div>
+            `;
+        }
+        
+        // Edit patient
+        function editPatient() {
+            const patient = patients.find(p => p.id === currentPatientId);
+            if (!patient) return;
+            
+            closeViewModal();
+            
+            editingPatientId = patient.id;
+            completedState = patient.completado;
+            
+            document.getElementById('modalTitle').textContent = 'Editar Paciente';
+            document.getElementById('nombreApellido').value = patient.nombreApellido || '';
+            document.getElementById('dni').value = patient.dni || '';
+            document.getElementById('fechaNacimiento').value = patient.fechaNacimiento || '';
+            document.getElementById('numeroTelefono').value = patient.numeroTelefono || '';
+            document.getElementById('prepagaObraSocial').value = patient.prepagaObraSocial || '';
+            document.getElementById('numeroPrepaga').value = patient.numeroPrepaga || '';
+            document.getElementById('diagnostico').value = patient.diagnostico || '';
+            document.getElementById('laboratorio').value = patient.laboratorio || '';
+            document.getElementById('riesgoQuirurgico').value = patient.riesgoQuirurgico || '';
+            document.getElementById('fechaCirugia').value = patient.fechaCirugia || '';
+            document.getElementById('sanatorio').value = patient.sanatorio || '';
+            document.getElementById('ordenInternacion').value = patient.ordenInternacion || '';
+            document.getElementById('observaciones').value = patient.observaciones || '';
+            
+            const toggle = document.getElementById('completedToggle');
+            const label = document.getElementById('completedLabel');
+            if (completedState) {
+                toggle.classList.add('active');
+                label.textContent = 'Completado';
+            } else {
+                toggle.classList.remove('active');
+                label.textContent = 'Pendiente';
+            }
+            
+            document.getElementById('patientModal').classList.add('active');
+        }
+        
+        // Delete patient
+        async function deletePatient() {
+            if (!confirm('¿Estás seguro de que deseas eliminar este paciente?')) return;
+            
+            await deleteFromStorage(currentPatientId);
+            patients = patients.filter(p => p.id !== currentPatientId);
+            await loadPatients();
+            renderPatients();
+            closeViewModal();
+        }
+        
+        // Export data to PDF
+        function exportData() {
+            if (patients.length === 0) {
+                alert('No hay pacientes para exportar');
+                return;
+            }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(20);
+            doc.setTextColor(44, 95, 77);
+            doc.text('Cirugías Programadas', 20, 20);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(107, 114, 128);
+            doc.text(`Generado el ${new Date().toLocaleDateString('es-AR', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })}`, 20, 28);
+            
+            let yPos = 40;
+            const pageHeight = doc.internal.pageSize.height;
+            const margin = 20;
+            
+            patients.forEach((patient, index) => {
+                // Check if we need a new page
+                if (yPos > pageHeight - 80) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                // Patient header
+                doc.setFillColor(44, 95, 77);
+                doc.rect(margin, yPos, 170, 8, 'F');
+                
+                doc.setFontSize(12);
+                doc.setTextColor(255, 255, 255);
+                doc.text(`${index + 1}. ${patient.nombreApellido || 'Sin nombre'}`, margin + 2, yPos + 5.5);
+                
+                // Status badge
+                if (patient.completado) {
+                    doc.setFillColor(5, 150, 105);
+                    doc.rect(160, yPos + 1, 28, 6, 'F');
+                    doc.setFontSize(9);
+                    doc.text('COMPLETADO', 162, yPos + 5);
+                } else {
+                    doc.setFillColor(217, 119, 6);
+                    doc.rect(165, yPos + 1, 23, 6, 'F');
+                    doc.setFontSize(9);
+                    doc.text('PENDIENTE', 167, yPos + 5);
+                }
+                
+                yPos += 12;
+                
+                // Patient details
+                doc.setFontSize(9);
+                doc.setTextColor(0, 0, 0);
+                
+                const details = [
+                    { label: 'DNI:', value: patient.dni },
+                    { label: 'Fecha de Nacimiento:', value: formatDate(patient.fechaNacimiento) },
+                    { label: 'Teléfono:', value: patient.numeroTelefono },
+                    { label: 'Prepaga/Obra Social:', value: patient.prepagaObraSocial },
+                    { label: 'Número de Prepaga:', value: patient.numeroPrepaga },
+                    { label: 'Diagnóstico:', value: patient.diagnostico },
+                    { label: 'Laboratorio:', value: patient.laboratorio },
+                    { label: 'Riesgo Quirúrgico:', value: patient.riesgoQuirurgico },
+                    { label: 'Fecha de Cirugía:', value: formatDate(patient.fechaCirugia) },
+                    { label: 'Sanatorio:', value: patient.sanatorio },
+                    { label: 'Orden de Internación:', value: patient.ordenInternacion }
+                ];
+                
+                details.forEach(detail => {
+                    if (detail.value) {
+                        doc.setFont(undefined, 'bold');
+                        doc.text(detail.label, margin, yPos);
+                        doc.setFont(undefined, 'normal');
+                        doc.text(detail.value, margin + 50, yPos);
+                        yPos += 5;
+                    }
+                });
+                
+                // Observations
+                if (patient.observaciones) {
+                    doc.setFont(undefined, 'bold');
+                    doc.text('Observaciones:', margin, yPos);
+                    yPos += 5;
+                    doc.setFont(undefined, 'normal');
+                    
+                    const lines = doc.splitTextToSize(patient.observaciones, 170);
+                    lines.forEach(line => {
+                        if (yPos > pageHeight - 30) {
+                            doc.addPage();
+                            yPos = 20;
+                        }
+                        doc.text(line, margin, yPos);
+                        yPos += 5;
+                    });
+                }
+                
+                // Separator line
+                yPos += 5;
+                doc.setDrawColor(229, 231, 235);
+                doc.line(margin, yPos, 190, yPos);
+                yPos += 10;
+            });
+            
+            // Save PDF
+            const fileName = `cirugias_${new Date().toISOString().split('T')[0]}.pdf`;
+            doc.save(fileName);
+        }
+        
+        // Close modals
+        function closeModal() {
+            document.getElementById('patientModal').classList.remove('active');
+        }
+        
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+        
+        // Utility functions
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        function formatDate(dateString) {
+            if (!dateString) return '---';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-AR', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('patientModal').addEventListener('click', (e) => {
+            if (e.target.id === 'patientModal') closeModal();
+        });
+        
+        document.getElementById('viewModal').addEventListener('click', (e) => {
+            if (e.target.id === 'viewModal') closeViewModal();
+        });
+    </script>
+</body>
+</html>
